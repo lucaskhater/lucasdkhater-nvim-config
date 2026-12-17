@@ -80,6 +80,16 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		vim.keymap.set("n", "<leader>e", "<cmd>Lspsaga show_line_diagnostics<CR>", opts)
 		vim.keymap.set("n", "<leader>d", "<cmd>Telescope diagnostics<CR>", opts)    -- project diagnostics
 
+        -- Folding
+        if client and client:supports_method("textDocument/foldingRange") then
+            local win = vim.api.nvim_get_current_win()
+            vim.wo[win][0].foldmethod = "expr"
+            vim.wo[win][0].foldexpr = "v:lua.vim.lsp.foldexpr()"
+        end
+        vim.keymap.set("n", "<leader>zc", function()
+            vim.lsp.foldclose("comment", vim.api.nvim_get_current_win())
+        end, opts)
+
 		-- One format-on-save hook per buffer, even if several servers attach to it
 		if client and client:supports_method("textDocument/formatting") then
 			vim.api.nvim_create_autocmd("BufWritePre", {
@@ -93,6 +103,15 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			})
 		end
 	end,
+})
+
+vim.api.nvim_create_autocmd("LspNotify", {
+    group = vim.api.nvim_create_augroup("user_lsp_fold_comments", { clear = true }),
+    callback = function(args)
+        if args.data.method == "textDocument/didOpen" then
+            vim.lsp.foldclose("comment", vim.fn.bufwinid(args.buf))
+        end
+    end,
 })
 
 -- =========================

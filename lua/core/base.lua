@@ -87,3 +87,7 @@ vim.o.expandtab = true
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4
 vim.o.softtabstop = 4
+
+-- Folding: open everything by default; folds are closed on purpose (see lsp.lua)
+vim.o.foldlevelstart = 99
+vim.o.foldtext = ""
